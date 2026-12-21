@@ -28,3 +28,6 @@ dist-ssr
 
 # Local Claude Code settings
 .claude/
+
+# QA reports and evidence
+.gstack/
