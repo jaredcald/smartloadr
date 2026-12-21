@@ -34,7 +34,7 @@ const FIRST_RUN: Settings = {
 };
 
 interface Props {
-  /** Whose data this is; storage is already pointed at them. */
+  /** The lifter whose data this is. Storage already reads and writes their keys. */
   lifter: Lifter;
   /** Back to the sign-in screen. */
   onSwitch: () => void;
@@ -102,7 +102,7 @@ export function LifterApp({ lifter, onSwitch, onLiftersChanged }: Props) {
     setFinished(done);
     land('summary');
   };
-  /** Saves every tap at once; the workout ends itself when the last set is marked. */
+  /** Saves every tap at once. The workout ends when the last set is marked. */
   const updateRun = (r: Run) => {
     if (isComplete(r) && r.pendingMiss === null) return endRun(r);
     saveRun(r);

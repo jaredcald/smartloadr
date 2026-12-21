@@ -18,8 +18,9 @@ export function primedBy(inputs: SessionInput[], i: number): string | undefined 
 
 /**
  * Plans a whole session of exercises in order. The first exercise gets its
- * full warm-up; a later one that an earlier exercise already warmed up
- * (Snatch → Clean & Jerk, Squat → Deadlift) gets a shorter one.
+ * full warm-up. A later exercise that an earlier one already warmed up gets a
+ * shorter warm-up, as with a clean & jerk after a snatch or a deadlift after
+ * a squat.
  */
 export function planWorkout(inputs: SessionInput[], eq: Equipment, prefs: WarmupPrefs = DEFAULT_PREFS): ExercisePlan[] {
   return inputs.map((input, i) => {

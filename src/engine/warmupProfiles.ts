@@ -54,7 +54,10 @@ export function warmupPercentages(opts: { intensity?: number; reps: number; styl
   return [...WARMUP_BANDS[shifted]];
 }
 
-/** [highest % of working weight, reps]; the first row whose % is at or above the step's wins. */
+/**
+ * Rows of [highest % of working weight, reps]. A step takes the reps from the
+ * first row whose % is at or above its own.
+ */
 type RepTable = ReadonlyArray<readonly [number, number]>;
 
 export const REP_TABLES: Record<RepFamily, { emptyBar: number | null; table: RepTable }> = {

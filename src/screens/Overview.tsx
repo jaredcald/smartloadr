@@ -61,12 +61,19 @@ export function Overview({ settings, inputs, onEdit, onStart }: Props) {
                 return (
                   <li key={i} className={`step ${isTop ? 'top' : ''}`}>
                     <button className="step-main" onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
-                      <Barbell plates={step.load.perSide} sport={input.sport} collar={settings.equipment.collars.type} size="mini" />
+                      <Barbell
+                        plates={step.load.perSide}
+                        sport={input.sport}
+                        collar={settings.equipment.collars.type}
+                        size="mini"
+                      />
                       <div className="step-text">
                         <span className="step-kind">{step.kind === 'attempt' ? step.label : KIND_LABEL[step.kind]}</span>
                         <span className="step-weight">
                           {spokenWeight(step.load.totalKg, unit, false)}
-                          {spoken(step.load.totalKg, unit).approx && <small> ({spokenWeight(step.load.totalKg, otherUnit(unit))})</small>}
+                          {spoken(step.load.totalKg, unit).approx && (
+                            <small> ({spokenWeight(step.load.totalKg, otherUnit(unit))})</small>
+                          )}
                         </span>
                         <span className="step-plates">
                           {step.load.perSide.length ? `Per Side: ${perSideText(step.load.perSide)}` : 'No plates'}

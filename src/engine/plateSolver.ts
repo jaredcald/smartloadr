@@ -43,7 +43,7 @@ function plateTypes(eq: Equipment): PlateType[] {
     .sort((a, b) => b.grams - a.grams);
   // Unlimited plates: never stack more of a size than it takes to match the next
   // size up when that size is unlimited too (at most 2 × 10 when 20s exist).
-  // Keeps the search small and loads sensible; limited inventories lift the cap.
+  // Keeps the search small and the loads sensible. Gyms with few plates get a higher cap.
   const unlimited = types.map((t) => t.max === Infinity);
   for (let i = 0; i < types.length; i++) {
     if (!unlimited[i]) continue;
@@ -59,8 +59,8 @@ function collarMm(eq: Equipment): number | null {
 }
 
 /**
- * Physical fit. Only checked when the sleeve length is known; a plate or collar
- * of unknown thickness can't be checked, so it's let through as unverified.
+ * Checks that the plates fit on the sleeve, when its length is known. A plate or
+ * collar of unknown thickness can't be checked, so it passes as unverified.
  * The drawing's plate sizes are never used for this.
  */
 function fits(eq: Equipment, types: PlateType[], counts: number[]): boolean {
@@ -156,8 +156,8 @@ const empty = (eq: Equipment): Config => ({ plates: [], totalKg: barKg(eq), mm: 
 /**
  * The loads that come closest to `targetKg`. All share the same total: the
  * smallest miss, and the lower weight when over and under miss equally. Several
- * plate arrangements can make that total; all are returned (fewest plates first)
- * so the ladder can pick the one that needs the fewest plate changes.
+ * plate arrangements can make that total. All of them are returned, fewest
+ * plates first, so the ladder can pick the one that needs the fewest plate changes.
  */
 export function closestConfigs(targetKg: number, eq: Equipment): Config[] {
   const types = plateTypes(eq);

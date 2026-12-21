@@ -26,7 +26,7 @@ export interface RunSet {
   status: SetStatus;
   /** When it was marked (ms since epoch). */
   at?: number;
-  /** A retry added after this set was missed; removed again if that miss is undone. */
+  /** A retry added after this set was missed. Undoing the miss removes it. */
   insertedBy?: number;
 }
 
@@ -63,7 +63,7 @@ export interface RestTimes {
   light: number;
   heavy: number;
   work: number;
-  /** Working sets of 1–3 reps. */
+  /** Working sets of 1 to 3 reps. */
   heavyWork: number;
   attempt: number;
 }
@@ -179,9 +179,9 @@ export function retryKg(run: Run, setId: number, how: 'repeat' | 'lower'): numbe
 }
 
 /**
- * After a missed attempt the lifter decides; nothing goes up on its own.
- * Repeat or Lower adds a retry next; Keep Plan goes on to the next attempt;
- * End skips the rest of this exercise.
+ * After a missed attempt the lifter decides what happens. The weight never goes
+ * up on its own. Repeat or Lower adds a retry next. Keep Plan goes on to the
+ * next attempt. End skips the rest of this exercise.
  */
 export function resolveMiss(run: Run, how: MissResolution): Run {
   if (run.pendingMiss === null) return run;

@@ -45,7 +45,10 @@ export function classify(lift: string, sport: Sport): Exercise {
   return { cls: 'accessory', family: 'squat', discipline: sport, emptyBar: true };
 }
 
-/** Where a lift works: the Olympic lifts are whole-body; squats and pulls legs and back; presses upper body. */
+/**
+ * The muscles a lift works. The Olympic lifts work the whole body, squats and
+ * pulls work the legs and back, and presses work the upper body.
+ */
 export type Region = 'full' | 'lower' | 'upper';
 
 export const REGION: Record<RepFamily, Region> = {
@@ -59,9 +62,9 @@ export const REGION: Record<RepFamily, Region> = {
 
 /**
  * Whether doing `earlier` first leaves the lifter warm enough for a shorter
- * warm-up on `later`. Snatch → Clean & Jerk and Squat → Deadlift count;
- * Squat → Snatch doesn't (the snatch still needs its technique work), and
- * neither does Squat → Bench.
+ * warm-up on `later`. A snatch before a clean & jerk counts, and so does a
+ * squat before a deadlift. A squat before a snatch doesn't, because the snatch
+ * still needs its technique work. Neither does a squat before a bench press.
  */
 export function primes(earlier: RepFamily, later: RepFamily): boolean {
   const e = REGION[earlier];

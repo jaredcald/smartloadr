@@ -41,7 +41,7 @@ const KG: Record<number, [string, number, number]> = {
 const BUMPER_MM: Record<number, number> = { 25: 66, 20: 53, 15: 41, 10: 32 };
 
 /**
- * lb plates are usually black; the big ones are coloured by size so they're easy
+ * lb plates are usually black. The big ones are coloured by size so they're easy
  * to tell apart. Small plates get neutral colours so none matches a big plate.
  */
 const LB: Record<number, [string, number, number]> = {

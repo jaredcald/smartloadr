@@ -7,7 +7,7 @@ export interface PlateSpec {
   unit: Unit;
   /** Whether the gym has this plate. */
   available: boolean;
-  /** Matched pairs on hand; leave out when the gym has plenty. */
+  /** Matched pairs on hand. Leave it out when the gym has plenty. */
   pairs?: number;
   /** Real thickness, for checking the sleeve fit. The drawing never uses this. */
   thicknessMm?: number;
@@ -56,7 +56,10 @@ export function barKg(eq: Equipment): number {
   return toKg(eq.barWeight, eq.barUnit);
 }
 
-/** Both collars as they count toward totals: light collars can be left out; competition collars never are. */
+/**
+ * The weight both collars add to the total. Light collars can be left out of
+ * the total. Competition collars always count.
+ */
 export function countedCollarsKg(eq: Equipment): number {
   if (eq.ignoreLightCollars && eq.collars.type !== 'comp') return 0;
   return collarsKg(eq.collars);

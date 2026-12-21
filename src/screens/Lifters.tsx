@@ -26,10 +26,10 @@ export function Lifters({ lifters, onEnter, onAdd }: Props) {
       <ul className="lifter-list">
         {lifters.map((l) => {
           const s = summarizeLifter(l.id);
-          const details = [
-            s.sport ? SPORT_NAMES[s.sport] : null,
-            s.inProgress ? 'Workout in progress' : s.lastWorkout ? `Last lifted ${new Date(s.lastWorkout).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : null,
-          ].filter(Boolean);
+          let activity: string | null = null;
+          if (s.inProgress) activity = 'Workout in progress';
+          else if (s.lastWorkout) activity = `Last lifted ${shortDate(s.lastWorkout)}`;
+          const details = [s.sport ? SPORT_NAMES[s.sport] : null, activity].filter(Boolean);
           return (
             <li key={l.id}>
               <button className="lifter-card" onClick={() => (l.pinHash ? setLocked(l) : onEnter(l))}>
@@ -60,6 +60,11 @@ export function Lifters({ lifters, onEnter, onAdd }: Props) {
       <p className="hint center">Everything is saved on this phone.</p>
     </div>
   );
+}
+
+/** "Dec 21" in the phone's own date style. */
+function shortDate(time: number): string {
+  return new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
 export function initials(name: string): string {

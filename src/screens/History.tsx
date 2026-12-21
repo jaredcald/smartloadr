@@ -30,7 +30,8 @@ export function History({ history, onRestore }: Props) {
       const result = checkBackup(JSON.parse(await f.text()));
       if (!result.ok) return setMessage({ error: true, text: result.reason });
       const n = result.backup.history.length;
-      if (!window.confirm(`Replace your setup, profile and history with this backup (${n} ${n === 1 ? 'workout' : 'workouts'})?`)) return;
+      const workouts = `${n} ${n === 1 ? 'workout' : 'workouts'}`;
+      if (!window.confirm(`Replace your setup, profile and history with this backup (${workouts})?`)) return;
       onRestore(result.backup);
       setMessage({ error: false, text: 'Backup restored.' });
     } catch {

@@ -5,7 +5,7 @@ import { type Equipment, type PlateSpec, plateId } from './plates';
 export const LB_PLATES = [55, 45, 35, 25, 10, 5, 2.5, 1.25];
 export const KG_PLATES = [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5];
 
-/** Every standard plate; the listed ones are marked available. */
+/** Every standard plate. The listed ones are marked available. */
 export function plateSet(available: string[]): PlateSpec[] {
   return [
     ...LB_PLATES.map((weight) => ({ weight, unit: 'lb' as const })),
@@ -52,7 +52,7 @@ export const LIFTS: Record<Sport, string[]> = {
   oly: ['Snatch', 'Clean & Jerk', 'Clean', 'Jerk', 'Front Squat', 'Back Squat'],
 };
 
-/** Every standard lift from both sports, A–Z. */
+/** Every standard lift from both sports, in alphabetical order. */
 export const ALL_LIFTS: string[] = [...LIFTS.pl, ...LIFTS.oly].sort((a, b) => a.localeCompare(b));
 
 /** The sport a standard lift belongs to; `fallback` for a custom lift. */

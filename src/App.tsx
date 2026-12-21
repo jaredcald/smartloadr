@@ -35,7 +35,11 @@ export default function App() {
     case 'lifters':
       return (
         <div className="app">
-          <Lifters lifters={lifters} onEnter={enter} onAdd={canAddLifter(lifters) ? () => setStage({ name: 'onboarding' }) : undefined} />
+          <Lifters
+            lifters={lifters}
+            onEnter={enter}
+            onAdd={canAddLifter(lifters) ? () => setStage({ name: 'onboarding' }) : undefined}
+          />
         </div>
       );
     case 'onboarding':

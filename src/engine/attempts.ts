@@ -62,7 +62,9 @@ export function planAttempts(currentMaxKg: number, goalKg: number, discipline: S
   if (s1 >= s2) s1 = s2 - step;
   return {
     attempts: [s1, s2, goalKg],
-    note: 'Your goal is at or below the usual 2nd attempt, so the opener and 2nd were set from your goal. Check them before you start.',
+    note:
+      'Your goal is at or below the usual 2nd attempt, so the opener and 2nd were set from your goal. ' +
+      'Check them before you start.',
   };
 }
 
@@ -82,7 +84,11 @@ export interface NextAttempt {
  * step, Edit takes the lifter's own number, End stops (null). Never heavier
  * than the miss unless the lifter typed that weight themselves.
  */
-export function nextAfterMiss(missedKg: number, choice: MissChoice, opts: { stepKg: number; editedKg?: number }): NextAttempt | null {
+export function nextAfterMiss(
+  missedKg: number,
+  choice: MissChoice,
+  opts: { stepKg: number; editedKg?: number },
+): NextAttempt | null {
   switch (choice) {
     case 'end':
       return null;

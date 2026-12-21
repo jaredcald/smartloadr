@@ -31,10 +31,10 @@ const warmups = (steps: { kind: string }[]) => steps.filter((s) => s.kind.starts
 
 describe('which earlier lifts warm up a later one', () => {
   it('follows the body region the lifts work', () => {
-    expect(primes('technical', 'cleanJerk')).toBe(true); // Snatch → C&J
+    expect(primes('technical', 'cleanJerk')).toBe(true); // a snatch warms up the clean & jerk
     expect(primes('squat', 'deadlift')).toBe(true);
-    expect(primes('technical', 'squat')).toBe(true); // Snatch → Back Squat
-    expect(primes('squat', 'technical')).toBe(false); // Squat → Snatch: still needs technique work
+    expect(primes('technical', 'squat')).toBe(true); // a snatch warms up the back squat
+    expect(primes('squat', 'technical')).toBe(false); // a snatch after a squat still needs its technique work
     expect(primes('squat', 'bench')).toBe(false);
     expect(primes('bench', 'bench')).toBe(true);
   });

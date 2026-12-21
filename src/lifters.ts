@@ -2,7 +2,7 @@
  * Lifters on this phone. Each has their own setup, profile, history and
  * workout in progress (see keyFor in storage.ts). There's no server: the
  * optional PIN only keeps others on the same phone from opening a profile
- * by accident; it isn't security.
+ * by accident. It isn't security.
  */
 import type { Sport } from './engine/ladder';
 import type { Run } from './engine/run';
@@ -20,7 +20,7 @@ const LIST_KEY = 'smartloadr.lifters.v1';
 
 /**
  * SmartLoadr is a one-lifter app. Phones set up while it allowed several
- * keep them all; no more can be added.
+ * keep them all, but they can't add more.
  */
 export const MAX_LIFTERS = 1;
 

@@ -12,7 +12,7 @@ import { BarPicker, CollarPicker, MeasurementPicker, PlatesPicker, presetFor } f
 
 interface Props {
   onDone: (lifter: Lifter) => void;
-  /** Back to the lifter list; missing for the very first lifter on the phone. */
+  /** Back to the lifter list. Missing for the first lifter on the phone. */
   onCancel?: () => void;
 }
 
@@ -141,7 +141,15 @@ export function Onboarding({ onDone, onCancel }: Props) {
           <div className="about-row">
             <label className="field">
               <span className="label">Age</span>
-              <input className="input" type="number" inputMode="numeric" min={0} placeholder="Optional" value={age} onChange={(e) => setAge(e.target.value)} />
+              <input
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                placeholder="Optional"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+              />
             </label>
             <label className="field">
               <span className="label">Bodyweight</span>
@@ -163,7 +171,12 @@ export function Onboarding({ onDone, onCancel }: Props) {
       {current === 'discipline' && (
         <div className="choice-list">
           {(['pl', 'oly'] as Sport[]).map((s) => (
-            <button key={s} className={`choice-card ${sport === s ? 'on' : ''}`} aria-pressed={sport === s} onClick={() => chooseSport(s)}>
+            <button
+              key={s}
+              className={`choice-card ${sport === s ? 'on' : ''}`}
+              aria-pressed={sport === s}
+              onClick={() => chooseSport(s)}
+            >
               <span className="choice-name">{SPORT_NAMES[s]}</span>
               <span className="hint">{SPORT_BLURB[s]}</span>
             </button>

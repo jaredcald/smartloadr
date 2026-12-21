@@ -2,7 +2,7 @@ import type { Unit } from './units';
 
 export type CollarType = 'none' | 'spring' | 'clamp' | 'lever' | 'comp' | 'custom';
 
-/** The collars on the bar. `weight` is for ONE collar; two are always used. */
+/** The collars on the bar. `weight` is for one collar. The bar always takes two. */
 export interface Collars {
   type: CollarType;
   weight: number;

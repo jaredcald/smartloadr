@@ -99,14 +99,15 @@ export interface Ladder {
 const EPS = 1e-6;
 
 /*
- * Ladder planning tunables (configurable UX defaults).
- * - OFF_GRID: cost per preferred-increment step a warm-up sits off a round number.
- * - OFF_COARSE: smaller cost for sitting off the early jumps (5 kg / 10 lb), so
- *   heavy warm-ups still favour plain numbers when within tolerance.
- * - FROM_RAW: cost per step it strays from its exact percentage.
- * - PER_PLATE: cost per plate on each side, so loads stay simple and short.
- * - SKIP: dropping a warm-up; only ever chosen when it can't fit between its neighbours.
- * - MAX_CANDIDATES: loads kept per warm-up, to stay fast on phones.
+ * Costs the ladder planner weighs when it picks warm-up loads. Lower is better.
+ * - OFF_GRID: per increment step that a warm-up sits off a round number.
+ * - OFF_COARSE: per step off the early jumps (5 kg or 10 lb). Heavy warm-ups
+ *   still land on plain numbers when they are close enough.
+ * - FROM_RAW: per step that a warm-up strays from its exact percentage.
+ * - PER_PLATE: per plate on each side, so loads use few plates.
+ * - SKIP: for dropping a warm-up. The planner drops one only when it can't fit
+ *   between its neighbours.
+ * - MAX_CANDIDATES: loads kept per warm-up. The limit keeps planning fast on phones.
  */
 const OFF_GRID = 2;
 const OFF_COARSE = 2;
@@ -134,7 +135,13 @@ interface WarmupPlan {
 }
 
 /** Candidate loads for one warm-up, each with how far from practical it is. */
-function warmupCandidates(raw: number, pctOfTop: number, eq: Equipment, unit: Unit, prefs: WarmupPrefs): { target: number; candidates: Candidate[] } {
+function warmupCandidates(
+  raw: number,
+  pctOfTop: number,
+  eq: Equipment,
+  unit: Unit,
+  prefs: WarmupPrefs,
+): { target: number; candidates: Candidate[] } {
   if (!prefs.smartRounding) {
     const exact = closestConfigs(raw, eq);
     return { target: raw, candidates: exact.slice(0, MAX_CANDIDATES).map((cfg) => ({ cfg, cost: 0 })) };
@@ -147,7 +154,7 @@ function warmupCandidates(raw: number, pctOfTop: number, eq: Equipment, unit: Un
   const tol = toleranceKg(stage, raw);
   const coarse = incrementKg('early', unit, smallestStepKg(eq));
   // The nearest plain number (5 kg / 10 lb) is also in reach when it's no more
-  // than 2.5 kg away, as in 63 kg → 65 kg.
+  // than 2.5 kg away, as when 63 kg becomes 65 kg.
   const plain = Math.round((raw - collars) / coarse) * coarse + collars;
   const reach = Math.abs(plain - raw) <= MAX_PLAIN_REACH_KG + EPS ? [plain] : [];
   const lo = Math.min(raw - tol, target, ...reach);
@@ -173,7 +180,7 @@ function warmupCandidates(raw: number, pctOfTop: number, eq: Equipment, unit: Un
 /**
  * Picks one load per step to minimise plate handling over the whole session
  * (dynamic programming over a few candidates per step). Warm-ups must climb and
- * stay below the first working load; a warm-up may be dropped if it can't.
+ * stay below the first working load. A warm-up that can't do both is dropped.
  * Working loads are always the closest possible to what was prescribed.
  */
 function optimise(start: Config, warmups: WarmupPlan[], tops: Config[][]): { warm: (Config | null)[]; tops: Config[] } {
@@ -244,7 +251,7 @@ export function planSession(input: SessionInput, eq: Equipment, prefs: WarmupPre
     const intensity = max ? (w0 / max) * 100 : undefined;
     let pcts = warmupPercentages({ intensity, reps: groups[0].reps, style: prefs.style });
     if (input.primed) {
-      // One band fewer, starting no lower than the floor; always keep the top warm-up.
+      // One band fewer, starting no lower than the floor. The top warm-up always stays.
       const shorter = warmupPercentages({ intensity, reps: groups[0].reps, style: SHORTER[prefs.style] });
       const kept = shorter.filter((p) => p >= PRIMED_FLOOR_PCT);
       pcts = kept.length ? kept : pcts.slice(-1);
@@ -287,7 +294,8 @@ export function planSession(input: SessionInput, eq: Equipment, prefs: WarmupPre
 
   const barReps = input.primed ? null : emptyBarReps(ex.family);
   if (barReps !== null) {
-    push({ kind: 'bar', label: 'Empty Bar', targetKg: start.totalKg, load: { perSide: [], totalKg: start.totalKg }, reps: barReps, sets: 1 }, start);
+    const emptyBar = { perSide: [], totalKg: start.totalKg };
+    push({ kind: 'bar', label: 'Empty Bar', targetKg: start.totalKg, load: emptyBar, reps: barReps, sets: 1 }, start);
   }
   warmups.forEach((w, i) => {
     const cfg = chosen.warm[i];

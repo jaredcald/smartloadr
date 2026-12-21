@@ -50,8 +50,9 @@ export function noticeableDiff(actualKg: number, targetKg: number, unit: Unit): 
 }
 
 /**
- * How a lifter would say a weight: real plate steps like 142.5 kg stay as they
- * are; anything in between (140.81 kg) rounds to the whole number and is marked approximate.
+ * How a lifter would say a weight. Real plate steps like 142.5 kg stay as they
+ * are. A weight in between, such as 140.81 kg, rounds to the whole number and
+ * is marked approximate.
  */
 export function spoken(kg: number, unit: Unit): { value: number; approx: boolean } {
   const v = fromKg(kg, unit);

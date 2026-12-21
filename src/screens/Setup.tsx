@@ -16,7 +16,7 @@ const BARS: { weight: number; unit: Unit }[] = [
   { weight: 35, unit: 'lb' },
 ];
 
-/** The unit of the plates turned on; the bar's unit if they're mixed. */
+/** The unit of the plates turned on, or the bar's unit if they're mixed. */
 export function plateUnitOf(eq: Equipment): Unit {
   const units = new Set(eq.plates.filter((p) => p.available).map((p) => p.unit));
   return units.size === 1 ? [...units][0] : eq.barUnit;
@@ -187,11 +187,17 @@ export function RestPicker({ rest, onChange }: { rest: RestTimes; onChange: (r: 
         <li key={key} className="rest-row">
           <span>{name}</span>
           <span className="stepper">
-            <button aria-label={`Shorter rest, ${name}`} onClick={() => onChange({ ...rest, [key]: Math.max(15, rest[key] - 15) })}>
+            <button
+              aria-label={`Shorter rest, ${name}`}
+              onClick={() => onChange({ ...rest, [key]: Math.max(15, rest[key] - 15) })}
+            >
               −
             </button>
             <output>{clock(rest[key])}</output>
-            <button aria-label={`Longer rest, ${name}`} onClick={() => onChange({ ...rest, [key]: Math.min(900, rest[key] + 15) })}>
+            <button
+              aria-label={`Longer rest, ${name}`}
+              onClick={() => onChange({ ...rest, [key]: Math.min(900, rest[key] + 15) })}
+            >
               +
             </button>
           </span>
@@ -210,7 +216,7 @@ interface Props {
 
 /** Plates, bar, collars and rest times: for when the gym changes. */
 export function Setup({ initial, onSave }: Props) {
-  // The discipline is chosen in the Lifter Profile; this screen keeps it as it is.
+  // The lifter picks the discipline in the Lifter Profile. This screen leaves it alone.
   const sport = initial.sport;
   const [eq, setEq] = useState<Equipment>(initial.equipment);
   const [rest, setRest] = useState<RestTimes>(restTimes(initial));

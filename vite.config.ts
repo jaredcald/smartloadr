@@ -66,7 +66,7 @@ self.addEventListener('fetch', (e) => {
 }
 
 /**
- * Where the app is served from. "/" locally; the GitHub Pages build sets
+ * Where the app is served from: "/" locally. The GitHub Pages build sets
  * BASE_PATH=/smartloadr/ (see .github/workflows/deploy.yml).
  */
 const base = process.env.BASE_PATH || '/'

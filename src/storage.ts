@@ -8,7 +8,7 @@ import { DEFAULT_REST, type RestTimes, type Run } from './engine/run';
 export interface Settings {
   sport: Sport;
   equipment: Equipment;
-  /** Suggested rest lengths; missing in settings saved before gym mode. */
+  /** Suggested rest lengths. Settings saved before gym mode existed don't have them. */
   rest?: RestTimes;
 }
 
@@ -42,7 +42,7 @@ export function loadSettings(): Settings | null {
     if (!raw) return null;
     const settings = JSON.parse(raw) as Settings;
     // Rebuild the full plate list so plates added in later versions appear (off).
-    // Early builds stored pair counts; anything with pairs counts as available.
+    // Early builds stored pair counts. A plate with any pairs counts as available.
     const saved = new Map(settings.equipment.plates.map((p) => [plateId(p), p as PlateSpec & { pairs?: number }]));
     const on = plateSet([])
       .map(plateId)
@@ -155,7 +155,7 @@ export function makeBackup(now: Date): Backup {
   };
 }
 
-/** Checks a backup file's contents; returns a reason when it can't be used. */
+/** Checks a backup file's contents. Returns a reason when the file can't be used. */
 export function checkBackup(data: unknown): { ok: true; backup: Backup } | { ok: false; reason: string } {
   const b = data as Partial<Backup> | null;
   if (!b || typeof b !== 'object' || b.app !== 'smartloadr') return { ok: false, reason: "That file isn't a SmartLoadr backup." };

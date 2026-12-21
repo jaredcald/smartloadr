@@ -12,7 +12,7 @@ interface Props {
   size?: 'mini' | 'full';
 }
 
-/** App plate colours → the artwork's palettes. */
+/** Maps each app plate colour to its palette in the artwork. */
 const PALETTE: Record<string, ArtPlate['color']> = {
   '#D7192D': 'red',
   '#1F57B8': 'blue',
@@ -47,21 +47,21 @@ interface Label {
   text: string;
   /** Plate centre, % of the picture width. */
   left: number;
-  /** Plate width in artwork units; sets how small the label must get. */
+  /** Plate width in artwork units. It sets how small the label must get. */
   w: number;
   dark: boolean;
 }
 
 /**
  * Thin change plates get extra width in the labelled view so their number is
- * legible. Thicker plates still draw thicker; plates 35 mm and up are unchanged.
+ * legible. Thicker plates still draw thicker. Plates 35 mm and up are unchanged.
  */
 const legible = (mm: number) => Math.max(mm, 14 + mm * 0.6);
 
 /**
  * One sleeve of the bar, side view, sleeve end toward the screen edge. Drawn by
  * the SmartLoadr artwork (src/art) as an image, so its gradient ids stay isolated.
- * Plates keep their relative thickness; a stack too wide for the picture is
+ * Plates keep their relative thickness. A stack too wide for the picture is
  * narrowed evenly. The per-side plates are always given in text next to it.
  */
 export function Barbell({ plates, sport, collar, size = 'full' }: Props) {

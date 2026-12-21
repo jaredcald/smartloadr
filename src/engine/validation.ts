@@ -5,7 +5,7 @@ const EPS = 1e-6;
 
 /**
  * Checks a finished ladder after rounding and optimisation. Returns the
- * problems found; an empty list means it's valid.
+ * problems found. An empty list means the ladder is valid.
  */
 export function validateLadder(steps: Step[], eq: Equipment, requestedTops: number[]): string[] {
   const issues: string[] = [];

@@ -37,7 +37,9 @@ function gymSummary(settings: Settings): { setup: string; plates: string } {
   const mixed = new Set(plates.map((p) => p.unit)).size > 1;
   return {
     setup: `${formatWeight(toKg(eq.barWeight, eq.barUnit), eq.barUnit)} bar · ${collar?.name ?? 'No collars'}`,
-    plates: plates.map((p) => (mixed ? `${p.weight} ${p.unit}` : String(p.weight))).join(' · ') + (mixed ? '' : ` ${plates[0]?.unit ?? ''}`),
+    plates: mixed
+      ? plates.map((p) => `${p.weight} ${p.unit}`).join(' · ')
+      : `${plates.map((p) => p.weight).join(' · ')} ${plates[0]?.unit ?? ''}`,
   };
 }
 
@@ -265,7 +267,10 @@ export function Profile({ lifter, profile, settings, onSave, onEditEquipment, re
         <button
           className="danger-link"
           onClick={() => {
-            if (window.confirm(`Remove ${lifter.name} from this phone? Their profile and every saved workout will be deleted. This can't be undone.`)) onRemove();
+            const warning =
+              `Remove ${lifter.name} from this phone? ` +
+              `Their profile and every saved workout will be deleted. This can't be undone.`;
+            if (window.confirm(warning)) onRemove();
           }}
         >
           Remove {lifter.name}

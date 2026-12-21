@@ -4,13 +4,13 @@ import { type Unit, toKg } from './units';
 export interface MaxEntry {
   weight: number;
   unit: Unit;
-  /** Day it was lifted, YYYY-MM-DD. Older entries have one; new ones don't ask for it. */
+  /** Day it was lifted, YYYY-MM-DD. Older entries have one. New ones don't ask for it. */
   date?: string;
 }
 
 /**
  * About the lifter. Stored now so warm-ups can take it into account later
- * (e.g. bodyweight-relative jumps); nothing uses it yet.
+ * (for example, jumps based on bodyweight). Nothing uses it yet.
  */
 export interface About {
   name: string;
@@ -38,7 +38,7 @@ export function isoDay(d: Date): string {
 /** The same calendar day one year before `today`. */
 export function oneYearBefore(today: string): string {
   const [y, m, d] = today.split('-').map(Number);
-  // Feb 29 → Feb 28 in a non-leap year.
+  // Feb 29 becomes Feb 28 in a non-leap year.
   const date = new Date(y - 1, m - 1, d);
   if (date.getMonth() !== m - 1) date.setDate(0);
   return isoDay(date);

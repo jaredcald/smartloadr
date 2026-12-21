@@ -13,7 +13,7 @@ interface Props {
   initial: SessionInput[] | null;
   onBuild: (exercises: SessionInput[]) => void;
   onOpenProfile: () => void;
-  /** False until a profile is saved: then every lift is offered, A–Z. */
+  /** False until a profile is saved. Until then, every lift is offered in alphabetical order. */
   profileSaved: boolean;
 }
 
@@ -99,7 +99,10 @@ export function NewSession({ settings, profile, initial, onBuild, onOpenProfile,
     change(ex.id, () => ({ mode: next, groups }));
   };
 
-  /** A new exercise copies the last one's set-up on the next lift, e.g. 90% Snatch → 90% Clean & Jerk. */
+  /**
+   * A new exercise copies the last one's set-up on the next lift. For example,
+   * 90% of the snatch becomes 90% of the clean & jerk.
+   */
   const addExercise = () => {
     const last = exercises.at(-1)!;
     const used = new Set(exercises.map((x) => x.lift));
@@ -173,7 +176,10 @@ export function NewSession({ settings, profile, initial, onBuild, onOpenProfile,
                   {l}
                 </button>
               ))}
-              <button className={`chip ${ex.custom ? 'on' : ''}`} onClick={() => change(ex.id, () => ({ custom: true, lift: '' }))}>
+              <button
+                className={`chip ${ex.custom ? 'on' : ''}`}
+                onClick={() => change(ex.id, () => ({ custom: true, lift: '' }))}
+              >
                 Other
               </button>
             </div>
@@ -279,7 +285,12 @@ export function NewSession({ settings, profile, initial, onBuild, onOpenProfile,
             {!maxOut && (
               <button
                 className="add-row"
-                onClick={() => change(ex.id, (x) => ({ groups: [...x.groups, { sets: 1, reps: x.groups.at(-1)!.reps, value: '' }] }))}
+                onClick={() =>
+                  change(ex.id, (x) => {
+                    const lastReps = x.groups.at(-1)!.reps;
+                    return { groups: [...x.groups, { sets: 1, reps: lastReps, value: '' }] };
+                  })
+                }
               >
                 + Add Set
               </button>
