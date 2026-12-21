@@ -160,6 +160,15 @@ Sleeve length is not used in the app: the decision was that it doesn't matter. T
 - **History:** finished workouts, newest first, tap to expand. Backup Export / Import (setup, profile and history in one file) is on the same screen.
 - **Install and offline:** app icons, a manifest and a service worker. After the first visit the whole app works with no connection; a new version replaces the old cache on its own.
 
+## Lifters and first-time setup (done)
+
+- Opens on a logo splash, then "Who's lifting?" with each lifter on this phone and "+ Add Lifter".
+- Optional 4-digit PIN per lifter. It is stored as a hash and only keeps others on the same phone out by accident; it is not security.
+- A new lifter gets a 7-step setup: name (age and bodyweight optional), discipline, pounds or kilos and bar, plates, collars, maxes (optional), PIN (optional).
+- Each lifter has their own settings, profile, history and workout in progress. Data saved before lifters existed becomes the first lifter.
+- The Setup screen is gone from the menu. Profile shows the gym equipment with an Edit Plates & Equipment link, plus Change PIN and Remove lifter. The menu has Switch Lifter.
+- Backup Export / Import covers the lifter who is signed in.
+
 ## Saved for a later day
 
 Engine support is built and tested; each of these needs screens:

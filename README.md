@@ -12,6 +12,7 @@ Warm-up ladders and plate loading for barbell lifters. Enter your lift and worki
 - **Several exercises per session**, each as a weight, a % of your max, or a max out with opener, 2nd and 3rd attempts. Later exercises that are already warm get a shorter warm-up.
 - **Gym mode:** one set at a time, Done / Missed, a rest timer that beeps when you're ready, choices after a missed attempt, and a summary that can save a new max.
 - **History and backup:** finished workouts are kept on the phone, with Export / Import.
+- **Several lifters on one phone.** A logo splash, then "Who's lifting?". Each lifter has their own profile, plates and history, with an optional 4-digit PIN. A new lifter is walked through setup once: name, discipline, pounds or kilos, plates, collars, maxes. After that, everything lives in the Profile, which has an Edit Plates & Equipment link for when the gym changes.
 
 Everything is stored on your phone; there are no accounts.
 

@@ -1080,3 +1080,220 @@ small {
 .rest-row output {
   min-width: 48px;
 }
+
+/* ---------- Opening: splash, who's lifting, PIN, first-time setup ---------- */
+.splash {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--bg);
+}
+.splash-logo {
+  animation: splash-in 0.6s ease-out both;
+}
+.splash-logo .logo-mark,
+.login-logo .logo-mark {
+  width: 72px;
+  height: 60px;
+}
+.splash-logo .logo-text {
+  font-size: 40px;
+}
+.splash-tag {
+  margin: 0;
+  color: var(--muted);
+  animation: splash-in 0.6s 0.25s ease-out both;
+}
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-tag {
+    animation: none;
+  }
+}
+
+.login {
+  padding-top: 40px;
+}
+.login-logo {
+  display: flex;
+  justify-content: center;
+}
+.login-logo .logo-text {
+  font-size: 34px;
+}
+.lifter-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lifter-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: left;
+}
+.lifter-card:active {
+  background: #171c26;
+}
+.avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+.avatar.big {
+  width: 72px;
+  height: 72px;
+  font-size: 26px;
+  align-self: center;
+}
+.lifter-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lifter-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: var(--tight);
+}
+.lock {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.pin-screen {
+  align-items: center;
+  padding-top: 48px;
+}
+.pin-dots {
+  display: flex;
+  gap: 16px;
+  margin: 6px 0 10px;
+}
+.pin-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+.pin-dots span.on {
+  background: var(--text);
+  border-color: var(--text);
+}
+.pin-dots.shake {
+  animation: shake 0.3s;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+.pin-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 14px 22px;
+}
+.pin-keys button {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 26px;
+  font-weight: 500;
+}
+.pin-keys button:active {
+  background: #1c2230;
+}
+
+.onboarding .progress {
+  margin-top: 4px;
+}
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 18px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: left;
+}
+.choice-card.on {
+  border-color: var(--red);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.choice-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: var(--tight);
+}
+.wizard-footer {
+  flex-direction: row !important;
+  gap: 10px;
+}
+.wizard-footer .secondary {
+  flex: 1;
+}
+.wizard-footer .primary {
+  flex: 2;
+}
+
+.menu-who {
+  padding: 8px 14px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.gym-setup {
+  margin: 0;
+  font-weight: 500;
+}
+.danger-link {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: #f87171;
+  font-size: 15px;
+  font-weight: 500;
+}

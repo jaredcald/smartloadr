@@ -1,16 +1,39 @@
 import { useState } from 'react';
+import { COLLAR_TYPES } from '../engine/collars';
 import { LIFTS, SPORT_NAMES } from '../engine/defaults';
 import type { Sport } from '../engine/ladder';
 import type { About, MaxEntry, Profile as ProfileData } from '../engine/maxes';
-import type { Unit } from '../engine/units';
+import { type Unit, formatWeight, toKg } from '../engine/units';
+import { type Lifter, hashPin } from '../lifters';
+import type { Settings } from '../storage';
+import { PinPad } from './Lifters';
 import { UnitToggle } from './Setup';
 
 interface Props {
+  lifter: Lifter;
   profile: ProfileData;
-  sport: Sport;
-  defaultUnit: Unit;
+  settings: Settings;
   /** Saves the profile and the chosen discipline, which sets the lifts on New Session. */
   onSave: (profile: ProfileData, sport: Sport) => void;
+  /** Opens Gym Equipment: plates, bar, collars, rest times. */
+  onEditEquipment: () => void;
+  /** New PIN hash, or undefined to remove the PIN. */
+  onPinChange: (pinHash: string | undefined) => void;
+  onRemove: () => void;
+}
+
+/** "45 lb bar · Spring clips", then the plates on, heaviest first. */
+function gymSummary(settings: Settings): { setup: string; plates: string } {
+  const eq = settings.equipment;
+  const collar = COLLAR_TYPES.find((c) => c.type === eq.collars.type);
+  const plates = eq.plates
+    .filter((p) => p.available)
+    .sort((a, b) => toKg(b.weight, b.unit) - toKg(a.weight, a.unit));
+  const mixed = new Set(plates.map((p) => p.unit)).size > 1;
+  return {
+    setup: `${formatWeight(toKg(eq.barWeight, eq.barUnit), eq.barUnit)} bar · ${collar?.name ?? 'No collars'}`,
+    plates: plates.map((p) => (mixed ? `${p.weight} ${p.unit}` : String(p.weight))).join(' · ') + (mixed ? '' : ` ${plates[0]?.unit ?? ''}`),
+  };
 }
 
 interface Draft {
@@ -22,7 +45,11 @@ interface Draft {
 
 const STANDARD = new Set([...LIFTS.pl, ...LIFTS.oly]);
 
-export function Profile({ profile, sport, defaultUnit, onSave }: Props) {
+export function Profile({ lifter, profile, settings, onSave, onEditEquipment, onPinChange, onRemove }: Props) {
+  const sport = settings.sport;
+  const defaultUnit: Unit = settings.equipment.barUnit;
+  const [choosingPin, setChoosingPin] = useState(false);
+  const gym = gymSummary(settings);
   const [name, setName] = useState(profile.about?.name ?? '');
   const [age, setAge] = useState(profile.about?.age ? String(profile.about.age) : '');
   const [bodyweight, setBodyweight] = useState(profile.about?.bodyweight ? String(profile.about.bodyweight) : '');
@@ -66,6 +93,19 @@ export function Profile({ profile, sport, defaultUnit, onSave }: Props) {
     };
     onSave({ about, maxes }, tab);
   };
+
+  if (choosingPin) {
+    return (
+      <PinPad
+        title={lifter.pinHash ? 'New PIN' : 'Choose a PIN'}
+        onSet={async (pin) => {
+          onPinChange(await hashPin(lifter.id, pin));
+          setChoosingPin(false);
+        }}
+        onCancel={() => setChoosingPin(false)}
+      />
+    );
+  }
 
   const row = (lift: string) => {
     const d = draftFor(lift);
@@ -151,6 +191,15 @@ export function Profile({ profile, sport, defaultUnit, onSave }: Props) {
         ))}
       </div>
 
+      <h2 className="section-title">Gym Equipment</h2>
+      <section className="card">
+        <p className="gym-setup">{gym.setup}</p>
+        <p className="hint">Plates: {gym.plates}</p>
+        <button className="secondary" onClick={onEditEquipment}>
+          Edit Plates &amp; Equipment
+        </button>
+      </section>
+
       <h2 className="section-title">Max Lifts</h2>
       <p className="sub">Your best single for each lift in the last 12 months.</p>
 
@@ -173,6 +222,29 @@ export function Profile({ profile, sport, defaultUnit, onSave }: Props) {
             Add
           </button>
         </div>
+      </section>
+
+      <h2 className="section-title">Lifter</h2>
+      <section className="card">
+        <div className="row gap">
+          <span className="grow">{lifter.pinHash ? 'PIN is on' : 'No PIN'}</span>
+          <button className="link" onClick={() => setChoosingPin(true)}>
+            {lifter.pinHash ? 'Change PIN' : 'Add a PIN'}
+          </button>
+          {lifter.pinHash && (
+            <button className="link" onClick={() => onPinChange(undefined)}>
+              Remove
+            </button>
+          )}
+        </div>
+        <button
+          className="danger-link"
+          onClick={() => {
+            if (window.confirm(`Remove ${lifter.name} from this phone? Their profile and every saved workout will be deleted. This can't be undone.`)) onRemove();
+          }}
+        >
+          Remove {lifter.name}
+        </button>
       </section>
 
       <div className="footer">
