@@ -1,21 +1,13 @@
-import { useId } from 'react';
-import { plateMarkInner } from './plateMark';
+import plates from '../assets/plates.webp';
 
 /**
- * SmartLoadr logo: the plate mark, then "Smart" light and "Loadr" bold.
- * Drawn in SVG and live text so it stays sharp at any size.
+ * SmartLoadr logo: the bumper-plate stack, then "Smart" light and "Loadr" bold.
+ * The plate artwork's full-size original is public/brand/plates-source.webp.
  */
 export function Logo() {
-  const id = `pm${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <span className="logo" role="img" aria-label="SmartLoadr">
-      <svg
-        className="logo-mark"
-        viewBox="0 0 36 30"
-        aria-hidden="true"
-        // Built from fixed shapes in plateMark.ts, never from user input.
-        dangerouslySetInnerHTML={{ __html: plateMarkInner(id) }}
-      />
+      <img className="logo-mark" src={plates} alt="" aria-hidden="true" draggable={false} />
       <span className="logo-text" aria-hidden="true">
         <span className="logo-smart">Smart</span>
         <span className="logo-loadr">Loadr</span>
