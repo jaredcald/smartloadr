@@ -1,0 +1,155 @@
+import type { Sport } from './engine/ladder';
+import { defaultCollars } from './engine/collars';
+import { plateSet } from './engine/defaults';
+import { EMPTY_PROFILE, type Profile } from './engine/maxes';
+import { type Equipment, type PlateSpec, plateId } from './engine/plates';
+import { DEFAULT_REST, type RestTimes, type Run } from './engine/run';
+
+export interface Settings {
+  sport: Sport;
+  equipment: Equipment;
+  /** Suggested rest lengths; missing in settings saved before gym mode. */
+  rest?: RestTimes;
+}
+
+export const restTimes = (s: Settings): RestTimes => ({ ...DEFAULT_REST, ...s.rest });
+
+const KEY = 'smartloadr.settings.v1';
+
+export function loadSettings(): Settings | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const settings = JSON.parse(raw) as Settings;
+    // Rebuild the full plate list so plates added in later versions appear (off).
+    // Early builds stored pair counts; anything with pairs counts as available.
+    const saved = new Map(settings.equipment.plates.map((p) => [plateId(p), p as PlateSpec & { pairs?: number }]));
+    const on = plateSet([])
+      .map(plateId)
+      .filter((id) => {
+        const p = saved.get(id);
+        return p ? (p.available ?? (p.pairs ?? 0) > 0) : false;
+      });
+    settings.equipment.plates = plateSet(on);
+    // Early builds had only an on/off competition-collar switch.
+    const eq = settings.equipment as Equipment & { compCollars?: boolean };
+    if (!eq.collars) eq.collars = defaultCollars(eq.compCollars ? 'comp' : 'none');
+    delete eq.compCollars;
+    return settings;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSettings(settings: Settings): void {
+  localStorage.setItem(KEY, JSON.stringify(settings));
+}
+
+const PROFILE_KEY = 'smartloadr.profile.v1';
+
+export function loadProfile(): Profile {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    return raw ? { ...EMPTY_PROFILE, ...(JSON.parse(raw) as Profile) } : EMPTY_PROFILE;
+  } catch {
+    return EMPTY_PROFILE;
+  }
+}
+
+/** True once the lifter has saved a profile (and so chosen a discipline there). */
+export function hasSavedProfile(): boolean {
+  try {
+    return localStorage.getItem(PROFILE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function saveProfile(profile: Profile): void {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+}
+
+/* ---------- Workout in progress ---------- */
+
+const RUN_KEY = 'smartloadr.run.v1';
+
+/** The workout in progress, saved on every tap so it survives a reload or a locked phone. */
+export function loadRun(): Run | null {
+  try {
+    const raw = localStorage.getItem(RUN_KEY);
+    return raw ? (JSON.parse(raw) as Run) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRun(run: Run | null): void {
+  if (run) localStorage.setItem(RUN_KEY, JSON.stringify(run));
+  else localStorage.removeItem(RUN_KEY);
+}
+
+/* ---------- History ---------- */
+
+const HISTORY_KEY = 'smartloadr.history.v1';
+
+/** Finished workouts, newest first. */
+export function loadHistory(): Run[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? (JSON.parse(raw) as Run[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(history: Run[]): void {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+/** Adds a finished workout to the front of the history (replacing one with the same id). */
+export function addToHistory(run: Run): Run[] {
+  const history = [run, ...loadHistory().filter((r) => r.id !== run.id)];
+  saveHistory(history);
+  return history;
+}
+
+/* ---------- Backup ---------- */
+
+export interface Backup {
+  app: 'smartloadr';
+  version: 1;
+  exportedAt: string;
+  settings: Settings | null;
+  profile: Profile | null;
+  history: Run[];
+}
+
+export function makeBackup(now: Date): Backup {
+  return {
+    app: 'smartloadr',
+    version: 1,
+    exportedAt: now.toISOString(),
+    settings: loadSettings(),
+    profile: hasSavedProfile() ? loadProfile() : null,
+    history: loadHistory(),
+  };
+}
+
+/** Checks a backup file's contents; returns a reason when it can't be used. */
+export function checkBackup(data: unknown): { ok: true; backup: Backup } | { ok: false; reason: string } {
+  const b = data as Partial<Backup> | null;
+  if (!b || typeof b !== 'object' || b.app !== 'smartloadr') return { ok: false, reason: "That file isn't a SmartLoadr backup." };
+  if (b.version !== 1) return { ok: false, reason: 'That backup is from a newer version of SmartLoadr.' };
+  if (!Array.isArray(b.history)) return { ok: false, reason: 'That backup is damaged.' };
+  if (b.settings && !Array.isArray(b.settings.equipment?.plates)) return { ok: false, reason: 'That backup is damaged.' };
+  if (b.profile && typeof b.profile.maxes !== 'object') return { ok: false, reason: 'That backup is damaged.' };
+  return { ok: true, backup: b as Backup };
+}
+
+/** Replaces setup, profile and history with the backup's. The workout in progress is left alone. */
+export function restoreBackup(b: Backup): void {
+  if (b.settings) saveSettings(b.settings);
+  if (b.profile) saveProfile(b.profile);
+  else localStorage.removeItem(PROFILE_KEY);
+  saveHistory(b.history);
+}

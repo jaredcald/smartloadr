@@ -1,0 +1,185 @@
+import { useState } from 'react';
+import { LIFTS, SPORT_NAMES } from '../engine/defaults';
+import type { Sport } from '../engine/ladder';
+import type { About, MaxEntry, Profile as ProfileData } from '../engine/maxes';
+import type { Unit } from '../engine/units';
+import { UnitToggle } from './Setup';
+
+interface Props {
+  profile: ProfileData;
+  sport: Sport;
+  defaultUnit: Unit;
+  /** Saves the profile and the chosen discipline, which sets the lifts on New Session. */
+  onSave: (profile: ProfileData, sport: Sport) => void;
+}
+
+interface Draft {
+  weight: string;
+  unit: Unit;
+  /** Kept from older entries that were saved with a date. */
+  date?: string;
+}
+
+const STANDARD = new Set([...LIFTS.pl, ...LIFTS.oly]);
+
+export function Profile({ profile, sport, defaultUnit, onSave }: Props) {
+  const [name, setName] = useState(profile.about?.name ?? '');
+  const [age, setAge] = useState(profile.about?.age ? String(profile.about.age) : '');
+  const [bodyweight, setBodyweight] = useState(profile.about?.bodyweight ? String(profile.about.bodyweight) : '');
+  const [bwUnit, setBwUnit] = useState<Unit>(profile.about?.unit ?? defaultUnit);
+
+  const [tab, setTab] = useState<Sport>(sport);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
+    Object.fromEntries(
+      Object.entries(profile.maxes).map(([lift, m]) => [lift, { weight: String(m.weight), unit: m.unit, date: m.date }]),
+    ),
+  );
+  const [customLifts, setCustomLifts] = useState<string[]>(() => Object.keys(profile.maxes).filter((l) => !STANDARD.has(l)));
+  const [newLift, setNewLift] = useState('');
+
+  const draftFor = (lift: string): Draft => drafts[lift] ?? { weight: '', unit: defaultUnit };
+  const update = (lift: string, change: Partial<Draft>) => setDrafts({ ...drafts, [lift]: { ...draftFor(lift), ...change } });
+  const clear = (lift: string) => {
+    const next = { ...drafts };
+    delete next[lift];
+    setDrafts(next);
+  };
+
+  const addLift = () => {
+    const lift = newLift.trim();
+    if (!lift || STANDARD.has(lift) || customLifts.includes(lift)) return;
+    setCustomLifts([...customLifts, lift]);
+    setNewLift('');
+  };
+
+  const save = () => {
+    const maxes: Record<string, MaxEntry> = {};
+    for (const [lift, d] of Object.entries(drafts)) {
+      const weight = Number(d.weight);
+      if (weight > 0) maxes[lift] = d.date ? { weight, unit: d.unit, date: d.date } : { weight, unit: d.unit };
+    }
+    const about: About = {
+      name: name.trim(),
+      age: Number(age) > 0 ? Math.round(Number(age)) : 0,
+      bodyweight: Number(bodyweight) > 0 ? Number(bodyweight) : 0,
+      unit: bwUnit,
+    };
+    onSave({ about, maxes }, tab);
+  };
+
+  const row = (lift: string) => {
+    const d = draftFor(lift);
+    const filled = Number(d.weight) > 0;
+    return (
+      <li key={lift} className="max-row">
+        <div className="max-head">
+          <span className="max-lift">{lift}</span>
+          {filled && (
+            <button className="link" onClick={() => clear(lift)}>
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="max-inputs">
+          <input
+            className="input"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            placeholder="Max"
+            aria-label={`${lift} max`}
+            value={d.weight}
+            onChange={(e) => update(lift, { weight: e.target.value })}
+          />
+          <UnitToggle unit={d.unit} onChange={(unit) => update(lift, { unit })} />
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div className="screen">
+      <h1 className="title">Lifter Profile</h1>
+
+      <h2 className="section-title">About You</h2>
+      <section className="card">
+        <label className="field">
+          <span className="label">Name</span>
+          <input
+            className="input wide"
+            autoComplete="name"
+            placeholder="Your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <div className="about-row">
+          <label className="field">
+            <span className="label">Age</span>
+            <input
+              className="input"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              placeholder="Age"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span className="label">Bodyweight</span>
+            <input
+              className="input"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              placeholder="Weight"
+              value={bodyweight}
+              onChange={(e) => setBodyweight(e.target.value)}
+            />
+          </label>
+          <UnitToggle unit={bwUnit} onChange={setBwUnit} />
+        </div>
+      </section>
+
+      <h2 className="section-title">Training Discipline</h2>
+      <div className="segmented">
+        {(['pl', 'oly'] as Sport[]).map((s) => (
+          <button key={s} className={tab === s ? 'on' : ''} onClick={() => setTab(s)}>
+            {SPORT_NAMES[s]}
+          </button>
+        ))}
+      </div>
+
+      <h2 className="section-title">Max Lifts</h2>
+      <p className="sub">Your best single for each lift in the last 12 months.</p>
+
+      <section className="card">
+        <ul className="max-list">{LIFTS[tab].map(row)}</ul>
+      </section>
+
+      <section className="card">
+        <h2 className="label">Other Lifts</h2>
+        {customLifts.length > 0 && <ul className="max-list">{customLifts.map(row)}</ul>}
+        <div className="row gap">
+          <input
+            className="input wide"
+            placeholder="e.g. Pause Squat"
+            value={newLift}
+            onChange={(e) => setNewLift(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && addLift()}
+          />
+          <button className="chip" onClick={addLift} disabled={!newLift.trim()}>
+            Add
+          </button>
+        </div>
+      </section>
+
+      <div className="footer">
+        <button className="primary" onClick={save}>
+          Save
+        </button>
+      </div>
+    </div>
+  );
+}
