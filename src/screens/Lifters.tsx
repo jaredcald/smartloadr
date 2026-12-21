@@ -6,7 +6,8 @@ import { type Lifter, checkPin, summarizeLifter } from '../lifters';
 interface Props {
   lifters: Lifter[];
   onEnter: (lifter: Lifter) => void;
-  onAdd: () => void;
+  /** Missing once the phone has its lifter: SmartLoadr is for one lifter. */
+  onAdd?: () => void;
 }
 
 /** "Who's lifting?": everyone on this phone, each with their own setup and history. */
@@ -20,7 +21,7 @@ export function Lifters({ lifters, onEnter, onAdd }: Props) {
       <div className="login-logo">
         <Logo />
       </div>
-      <h1 className="title center">Who’s lifting?</h1>
+      <h1 className="title center">{lifters.length === 1 ? 'Welcome back' : 'Who’s lifting?'}</h1>
 
       <ul className="lifter-list">
         {lifters.map((l) => {
@@ -51,9 +52,11 @@ export function Lifters({ lifters, onEnter, onAdd }: Props) {
         })}
       </ul>
 
-      <button className="add-set" onClick={onAdd}>
-        + Add Lifter
-      </button>
+      {onAdd && (
+        <button className="add-set" onClick={onAdd}>
+          + Add Lifter
+        </button>
+      )}
       <p className="hint center">Everything is saved on this phone.</p>
     </div>
   );

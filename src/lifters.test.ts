@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   addLifter,
+  canAddLifter,
   checkPin,
   hashPin,
   loadLifters,
@@ -77,6 +78,15 @@ describe('lifters', () => {
     expect(loadProfile().maxes.Deadlift?.weight).toBe(455);
     // Runs once only.
     expect(migrateSingleUser(6)).toHaveLength(1);
+  });
+
+  it('allows one lifter only, keeping extra lifters saved before the limit', () => {
+    expect(canAddLifter([])).toBe(true);
+    const one = addLifter({ id: 'a', name: 'Alex', createdAt: 1 });
+    expect(canAddLifter(one)).toBe(false);
+    const two = addLifter({ id: 'b', name: 'Bea', createdAt: 2 }); // saved by an older version
+    expect(two).toHaveLength(2);
+    expect(canAddLifter(two)).toBe(false);
   });
 
   it('does nothing on a fresh phone', () => {

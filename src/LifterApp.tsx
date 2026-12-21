@@ -36,7 +36,7 @@ const FIRST_RUN: Settings = {
 interface Props {
   /** Whose data this is; storage is already pointed at them. */
   lifter: Lifter;
-  /** Back to "Who's lifting?". */
+  /** Back to the sign-in screen. */
   onSwitch: () => void;
   /** The lifter list changed (renamed, PIN, removed). */
   onLiftersChanged: (lifters: Lifter[]) => void;
@@ -166,7 +166,7 @@ export function LifterApp({ lifter, onSwitch, onLiftersChanged }: Props) {
                   ))}
                   <li role="none">
                     <button role="menuitem" onClick={onSwitch}>
-                      Switch Lifter
+                      Sign Out
                     </button>
                   </li>
                 </ul>

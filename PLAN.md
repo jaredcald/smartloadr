@@ -162,11 +162,12 @@ Sleeve length is not used in the app: the decision was that it doesn't matter. T
 
 ## Lifters and first-time setup (done)
 
-- Opens on a logo splash, then "Who's lifting?" with each lifter on this phone and "+ Add Lifter".
+- Opens on a logo splash, then a sign-in screen ("Welcome back") for the phone's lifter.
+- One lifter per phone. Several lifters were built as a demo; phones that set up more than one keep them, but no more can be added. Several profiles are planned for a paid Coach plan.
 - Optional 4-digit PIN per lifter. It is stored as a hash and only keeps others on the same phone out by accident; it is not security.
 - A new lifter gets a 7-step setup: name (age and bodyweight optional), discipline, pounds or kilos and bar, plates, collars, maxes (optional), PIN (optional).
 - Each lifter has their own settings, profile, history and workout in progress. Data saved before lifters existed becomes the first lifter.
-- The Setup screen is gone from the menu. Profile shows the gym equipment with an Edit Plates & Equipment link, plus Change PIN and Remove lifter. The menu has Switch Lifter.
+- The Setup screen is gone from the menu. Profile shows the gym equipment with an Edit Plates & Equipment link, plus Change PIN and Remove lifter. The menu has Sign Out.
 - Backup Export / Import covers the lifter who is signed in.
 
 ## Saved for a later day

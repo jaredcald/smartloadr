@@ -18,6 +18,16 @@ export interface Lifter {
 
 const LIST_KEY = 'smartloadr.lifters.v1';
 
+/**
+ * SmartLoadr is a one-lifter app. Phones set up while it allowed several
+ * keep them all; no more can be added.
+ */
+export const MAX_LIFTERS = 1;
+
+export function canAddLifter(lifters: Lifter[]): boolean {
+  return lifters.length < MAX_LIFTERS;
+}
+
 export function loadLifters(): Lifter[] {
   try {
     const raw = localStorage.getItem(LIST_KEY);

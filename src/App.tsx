@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LifterApp } from './LifterApp';
-import { type Lifter, loadLifters, migrateSingleUser } from './lifters';
+import { type Lifter, canAddLifter, loadLifters, migrateSingleUser } from './lifters';
 import { Lifters } from './screens/Lifters';
 import { Onboarding } from './screens/Onboarding';
 import { Splash } from './screens/Splash';
@@ -35,7 +35,7 @@ export default function App() {
     case 'lifters':
       return (
         <div className="app">
-          <Lifters lifters={lifters} onEnter={enter} onAdd={() => setStage({ name: 'onboarding' })} />
+          <Lifters lifters={lifters} onEnter={enter} onAdd={canAddLifter(lifters) ? () => setStage({ name: 'onboarding' }) : undefined} />
         </div>
       );
     case 'onboarding':
