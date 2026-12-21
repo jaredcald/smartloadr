@@ -10,7 +10,7 @@ import { History } from './screens/History';
 import { Summary } from './screens/Summary';
 import { NewSession } from './screens/NewSession';
 import { Overview } from './screens/Overview';
-import { Profile } from './screens/Profile';
+import { Profile, type ProfileForm } from './screens/Profile';
 import { Setup } from './screens/Setup';
 import {
   type Settings,
@@ -61,6 +61,11 @@ export function LifterApp({ lifter, onSwitch, onLiftersChanged }: Props) {
   /** Screens visited before this one, for the Back button. */
   const [history, setHistory] = useState<Screen[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Profile edits not yet saved, kept while Gym Equipment is open. */
+  const [profileForm, setProfileForm] = useState<ProfileForm | null>(null);
+  useEffect(() => {
+    if (screen !== 'profile' && screen !== 'setup') setProfileForm(null);
+  }, [screen]);
   // Each screen opens at its top, not where the last one was scrolled to.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -246,7 +251,11 @@ export function LifterApp({ lifter, onSwitch, onLiftersChanged }: Props) {
             lifter={lifter}
             profile={profile}
             settings={settings}
-            onEditEquipment={() => go('setup')}
+            restore={profileForm}
+            onEditEquipment={(unsaved) => {
+              setProfileForm(unsaved);
+              go('setup');
+            }}
             onPinChange={(pinHash) => onLiftersChanged(updateLifter(lifter.id, { pinHash }))}
             onRemove={() => {
               saveRun(null);

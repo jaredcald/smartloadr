@@ -15,8 +15,13 @@ interface Props {
   settings: Settings;
   /** Saves the profile and the chosen discipline, which sets the lifts on New Session. */
   onSave: (profile: ProfileData, sport: Sport) => void;
-  /** Opens Gym Equipment: plates, bar, collars, rest times. */
-  onEditEquipment: () => void;
+  /**
+   * Opens Gym Equipment: plates, bar, collars, rest times. Gets the unsaved
+   * form so it can be handed back as `restore` on return.
+   */
+  onEditEquipment: (unsaved: ProfileForm) => void;
+  /** Unsaved changes from before Gym Equipment was opened. */
+  restore?: ProfileForm | null;
   /** New PIN hash, or undefined to remove the PIN. */
   onPinChange: (pinHash: string | undefined) => void;
   onRemove: () => void;
@@ -45,23 +50,40 @@ interface Draft {
 
 const STANDARD = new Set([...LIFTS.pl, ...LIFTS.oly]);
 
-export function Profile({ lifter, profile, settings, onSave, onEditEquipment, onPinChange, onRemove }: Props) {
+/** Everything typed on the Profile screen, before Save. */
+export interface ProfileForm {
+  name: string;
+  age: string;
+  bodyweight: string;
+  bwUnit: Unit;
+  tab: Sport;
+  drafts: Record<string, Draft>;
+  customLifts: string[];
+}
+
+export function Profile({ lifter, profile, settings, onSave, onEditEquipment, restore, onPinChange, onRemove }: Props) {
   const sport = settings.sport;
   const defaultUnit: Unit = settings.equipment.barUnit;
   const [choosingPin, setChoosingPin] = useState(false);
   const gym = gymSummary(settings);
-  const [name, setName] = useState(profile.about?.name ?? '');
-  const [age, setAge] = useState(profile.about?.age ? String(profile.about.age) : '');
-  const [bodyweight, setBodyweight] = useState(profile.about?.bodyweight ? String(profile.about.bodyweight) : '');
-  const [bwUnit, setBwUnit] = useState<Unit>(profile.about?.unit ?? defaultUnit);
-
-  const [tab, setTab] = useState<Sport>(sport);
-  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
-    Object.fromEntries(
-      Object.entries(profile.maxes).map(([lift, m]) => [lift, { weight: String(m.weight), unit: m.unit, date: m.date }]),
-    ),
+  const [name, setName] = useState(restore?.name ?? profile.about?.name ?? '');
+  const [age, setAge] = useState(restore?.age ?? (profile.about?.age ? String(profile.about.age) : ''));
+  const [bodyweight, setBodyweight] = useState(
+    restore?.bodyweight ?? (profile.about?.bodyweight ? String(profile.about.bodyweight) : ''),
   );
-  const [customLifts, setCustomLifts] = useState<string[]>(() => Object.keys(profile.maxes).filter((l) => !STANDARD.has(l)));
+  const [bwUnit, setBwUnit] = useState<Unit>(restore?.bwUnit ?? profile.about?.unit ?? defaultUnit);
+
+  const [tab, setTab] = useState<Sport>(restore?.tab ?? sport);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(
+    () =>
+      restore?.drafts ??
+      Object.fromEntries(
+        Object.entries(profile.maxes).map(([lift, m]) => [lift, { weight: String(m.weight), unit: m.unit, date: m.date }]),
+      ),
+  );
+  const [customLifts, setCustomLifts] = useState<string[]>(
+    () => restore?.customLifts ?? Object.keys(profile.maxes).filter((l) => !STANDARD.has(l)),
+  );
   const [newLift, setNewLift] = useState('');
 
   const draftFor = (lift: string): Draft => drafts[lift] ?? { weight: '', unit: defaultUnit };
@@ -195,7 +217,10 @@ export function Profile({ lifter, profile, settings, onSave, onEditEquipment, on
       <section className="card">
         <p className="gym-setup">{gym.setup}</p>
         <p className="hint">Plates: {gym.plates}</p>
-        <button className="secondary" onClick={onEditEquipment}>
+        <button
+          className="secondary"
+          onClick={() => onEditEquipment({ name, age, bodyweight, bwUnit, tab, drafts, customLifts })}
+        >
           Edit Plates &amp; Equipment
         </button>
       </section>
