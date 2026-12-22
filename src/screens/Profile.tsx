@@ -267,7 +267,6 @@ export function Profile({ lifter, profile, settings, onSave, onEditEquipment, re
       </section>
 
       <section className="card danger-card">
-        <p className="hint">Deletes this lifter's profile, equipment and every saved workout from this phone.</p>
         <button
           className="danger-link"
           onClick={() => {
@@ -279,6 +278,7 @@ export function Profile({ lifter, profile, settings, onSave, onEditEquipment, re
         >
           Remove {lifter.name}
         </button>
+        <p className="hint">Deletes this lifter's profile, equipment and every saved workout from this phone.</p>
       </section>
 
       <div className="footer">
