@@ -3,6 +3,7 @@ import { defaultCollars } from './engine/collars';
 import { plateSet } from './engine/defaults';
 import { EMPTY_PROFILE, type Profile } from './engine/maxes';
 import { type Equipment, type PlateSpec, plateId } from './engine/plates';
+import { isProfile, isRun, isSettings } from './dataCheck';
 import { DEFAULT_REST, type RestTimes, type Run } from './engine/run';
 
 export interface Settings {
@@ -116,7 +117,9 @@ const HISTORY_KEY = () => keyFor('history.v1');
 export function loadHistory(): Run[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY());
-    return raw ? (JSON.parse(raw) as Run[]) : [];
+    // Skips any workout that's damaged, so one bad entry can't break History.
+    const saved: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(saved) ? saved.filter(isRun) : [];
   } catch {
     return [];
   }
@@ -160,9 +163,10 @@ export function checkBackup(data: unknown): { ok: true; backup: Backup } | { ok:
   const b = data as Partial<Backup> | null;
   if (!b || typeof b !== 'object' || b.app !== 'smartloadr') return { ok: false, reason: "That file isn't a SmartLoadr backup." };
   if (b.version !== 1) return { ok: false, reason: 'That backup is from a newer version of SmartLoadr.' };
-  if (!Array.isArray(b.history)) return { ok: false, reason: 'That backup is damaged.' };
-  if (b.settings && !Array.isArray(b.settings.equipment?.plates)) return { ok: false, reason: 'That backup is damaged.' };
-  if (b.profile && typeof b.profile.maxes !== 'object') return { ok: false, reason: 'That backup is damaged.' };
+  const damaged = { ok: false as const, reason: 'That backup is damaged.' };
+  if (!Array.isArray(b.history) || !b.history.every(isRun)) return damaged;
+  if (b.settings != null && !isSettings(b.settings)) return damaged;
+  if (b.profile != null && !isProfile(b.profile)) return damaged;
   return { ok: true, backup: b as Backup };
 }
 

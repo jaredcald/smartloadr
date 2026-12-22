@@ -3,6 +3,7 @@ import { finish, mark, startRun } from './engine/run';
 import {
   addToHistory,
   checkBackup,
+  keyFor,
   loadHistory,
   loadProfile,
   loadRun,
@@ -69,6 +70,29 @@ describe('history and backup', () => {
     expect(loadSettings()?.equipment.barWeight).toBe(45);
     expect(loadProfile().maxes.Squat).toEqual({ weight: 365, unit: 'lb' });
     expect(loadHistory()).toHaveLength(1);
+  });
+
+  it('refuses a backup with a damaged workout, setting or max', () => {
+    saveSettings(POWERLIFTER.settings);
+    saveProfile(POWERLIFTER.profile);
+    addToHistory(finish(startRun([input], POWERLIFTER.settings.equipment, 1), 2));
+    const good = JSON.parse(JSON.stringify(makeBackup(new Date(0))));
+    const damaged = { ok: false, reason: 'That backup is damaged.' };
+    expect(checkBackup({ ...good, history: [{ id: 'x' }] })).toEqual(damaged);
+    expect(checkBackup({ ...good, history: [null] })).toEqual(damaged);
+    expect(checkBackup({ ...good, history: [{ ...good.history[0], sets: [{ ...good.history[0].sets[0], ex: 5 }] }] })).toEqual(damaged);
+    expect(checkBackup({ ...good, settings: { ...good.settings, equipment: { plates: 'many' } } })).toEqual(damaged);
+    expect(checkBackup({ ...good, profile: { maxes: { Squat: { weight: '365', unit: 'lb' } } } })).toEqual(damaged);
+    expect(checkBackup({ ...good, profile: { maxes: [] } })).toEqual(damaged);
+    expect(checkBackup(good).ok).toBe(true);
+    expect(checkBackup({ ...good, settings: null, profile: null, history: [] }).ok).toBe(true);
+  });
+
+  it('skips damaged workouts already in storage instead of failing', () => {
+    const run = finish(startRun([input], POWERLIFTER.settings.equipment, 1), 2);
+    addToHistory(run);
+    localStorage.setItem(keyFor('history.v1'), JSON.stringify([{ id: 'bad' }, null, JSON.parse(JSON.stringify(run))]));
+    expect(loadHistory().map((r) => r.id)).toEqual([run.id]);
   });
 
   it('refuses files that are not SmartLoadr backups', () => {
