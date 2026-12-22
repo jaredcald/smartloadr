@@ -1290,6 +1290,10 @@ small {
   margin: 0;
   font-weight: 500;
 }
+.danger-card {
+  margin-top: 14px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
 .danger-link {
   align-self: flex-start;
   border: none;

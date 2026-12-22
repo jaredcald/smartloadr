@@ -260,10 +260,14 @@ export function Profile({ lifter, profile, settings, onSave, onEditEquipment, re
           </button>
           {lifter.pinHash && (
             <button className="link" onClick={() => onPinChange(undefined)}>
-              Remove
+              Turn Off
             </button>
           )}
         </div>
+      </section>
+
+      <section className="card danger-card">
+        <p className="hint">Deletes this lifter's profile, equipment and every saved workout from this phone.</p>
         <button
           className="danger-link"
           onClick={() => {
