@@ -43,7 +43,8 @@ function plateTypes(eq: Equipment): PlateType[] {
     .sort((a, b) => b.grams - a.grams);
   // Unlimited plates: never stack more of a size than it takes to match the next
   // size up when that size is unlimited too (at most 2 × 10 when 20s exist).
-  // Keeps the search small and the loads sensible. Gyms with few plates get a higher cap.
+  // Keeps the search small and the loads sensible. A size with a set number of pairs
+  // is limited by that number instead.
   const unlimited = types.map((t) => t.max === Infinity);
   for (let i = 0; i < types.length; i++) {
     if (!unlimited[i]) continue;
